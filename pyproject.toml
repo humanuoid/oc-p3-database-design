@@ -1,9 +1,10 @@
 [project]
 name = "p3-resources"
 version = "0.1.0"
-description = "Téléchargement et conversion des ressources du projet P3"
+description = "Téléchargement et conversion des sources de données, exploration et préparation en notebooks pour le projet P3"
 requires-python = ">=3.12"
 dependencies = [
+    "jupyterlab>=4.6.7",
     "openpyxl>=3.1",
     "pandas>=2.2",
     "requests>=2.32",

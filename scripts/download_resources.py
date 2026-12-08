@@ -23,7 +23,7 @@ ARCHIVE_URL = os.getenv(
 SOURCES = {
     "donnees_communes.xlsx": "data_cities.csv",
     "fr-esr-referentiel-geographique.xlsx": "data_ref_geo.csv",
-    "Valeurs-foncières.xlsx": "data_values.csv",
+    "Valeurs-foncières.xlsx": "data_transactions.csv",
 }
 
 
@@ -40,22 +40,22 @@ def format_numeric_decimals(value: str) -> str:
     return value
 
 
-def format_values_dates(dataframe: pd.DataFrame) -> None:
+def format_transactions_dates(dataframe: pd.DataFrame) -> None:
     column = "Date mutation"
     if column not in dataframe:
         return
 
-    values = dataframe[column].astype("string")
+    column_values = dataframe[column].astype("string")
     serial_dates = pd.to_datetime(
-        pd.to_numeric(values, errors="coerce"),
+        pd.to_numeric(column_values, errors="coerce"),
         unit="D",
         origin="1899-12-30",
         errors="coerce",
     )
-    text_dates = pd.to_datetime(values, errors="coerce")
+    text_dates = pd.to_datetime(column_values, errors="coerce")
     dates = serial_dates.where(serial_dates.notna(), text_dates)
     formatted_dates = dates.dt.strftime("%Y/%m/%d")
-    dataframe[column] = formatted_dates.fillna(values)
+    dataframe[column] = formatted_dates.fillna(column_values)
 
 
 def convert_workbook(archive: ZipFile, source_name: str, output_name: str) -> None:
@@ -68,8 +68,8 @@ def convert_workbook(archive: ZipFile, source_name: str, output_name: str) -> No
         engine="openpyxl",
     )
 
-    if output_name == "data_values.csv":
-        format_values_dates(dataframe)
+    if output_name == "data_transactions.csv":
+        format_transactions_dates(dataframe)
         dataframe = dataframe.apply(
             lambda column: column.map(format_numeric_decimals)
         )

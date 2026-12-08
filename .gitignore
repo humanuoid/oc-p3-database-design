@@ -8,4 +8,5 @@ Resources/Data/*.xlsx
 .DS_Store
 .openchamber/
 .venv/
+.ipynb_checkpoints/
 __pycache__/
