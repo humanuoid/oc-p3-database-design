@@ -25,4 +25,4 @@ Ce document reprend les besoins métier exprimés dans le compte rendu de réuni
 
 ## Référence
 
-Compte rendu de réunion : [`CR.pdf`](CR.pdf).
+Compte rendu de réunion : [`CR.pdf`](Resources/Métier/CR.pdf).
