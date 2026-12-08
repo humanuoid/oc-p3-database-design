@@ -1,0 +1,11 @@
+# Données sources et fichiers CSV générés localement
+Resources/Data/*.csv
+Resources/Data/*.xlsx
+!Resources/Data/dictionnary_template.xlsx
+*.zip
+
+# Fichiers propres à la machine ou à OpenChamber
+.DS_Store
+.openchamber/
+.venv/
+__pycache__/
