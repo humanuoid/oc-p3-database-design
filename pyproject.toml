@@ -5,6 +5,7 @@ description = "Téléchargement et conversion des sources de données, explorati
 requires-python = ">=3.12"
 dependencies = [
     "jupyterlab>=4.6.7",
+    "missingno>=0.5.2",
     "openpyxl>=3.1",
     "pandas>=2.2",
     "requests>=2.32",
