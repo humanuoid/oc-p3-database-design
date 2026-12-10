@@ -1,6 +1,7 @@
 # Données sources et fichiers CSV générés localement
 Resources/Data/*.csv
 Resources/Data/*.xlsx
+!Resources/Data/dictionnary.xlsx
 !Resources/Data/dictionnary_template.xlsx
 *.zip
 
