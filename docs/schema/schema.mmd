@@ -1,0 +1,54 @@
+erDiagram
+    region {
+        int id PK
+        varchar region_name UK
+    }
+
+    department {
+        int id PK
+        int region_id FK
+        varchar department_code UK
+        varchar department_name
+    }
+
+    municipality {
+        int id PK
+        int department_id FK
+        char(3) municipality_code "clé géographique composée avec department"
+        varchar municipality_name
+        numeric? latitude
+        numeric? longitude
+    }
+
+    municipality_population {
+        int id PK
+        int municipality_id FK
+        int reference_year
+        int municipal_population
+        int counted_apart_population
+        int total_population
+    }
+
+    property {
+        int id PK
+        int municipality_id FK
+        varchar street_code
+        varchar parcel_number
+        varchar first_lot_number
+        varchar property_type
+        numeric built_area_sqm
+        int room_count
+    }
+
+    transaction {
+        int id PK
+        int property_id FK
+        date transaction_date
+        numeric property_value
+    }
+
+    region ||--o{ department : regroupe
+    department ||--o{ municipality : contient
+    municipality ||--o{ municipality_population : recense
+    municipality ||--o{ property : localise
+    property ||--o{ transaction : "est vendu dans"
