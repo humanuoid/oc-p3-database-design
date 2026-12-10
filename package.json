@@ -1,0 +1,13 @@
+{
+  "name": "p3-documentation-tools",
+  "private": true,
+  "scripts": {
+    "schema:svg": "mmdc -i docs/schema/schema.mmd -o docs/schema/schema.svg",
+    "schema:png": "mmdc -i docs/schema/schema.mmd -o docs/schema/schema.png",
+    "schema:pdf": "mmdc -i docs/schema/schema.mmd -o docs/schema/schema.pdf --pdfFit",
+    "schema:render": "npm run schema:svg && npm run schema:png && npm run schema:pdf"
+  },
+  "devDependencies": {
+    "@mermaid-js/mermaid-cli": "11.17.1"
+  }
+}
