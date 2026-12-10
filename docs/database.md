@@ -47,6 +47,31 @@ Prérequis : Docker Desktop ou OrbStack démarré.
 
    La colonne `Status` doit indiquer `Up ... (healthy)`.
 
+## Création du schéma physique
+
+Les scripts de `sql/` créent les schémas `staging` et `mart`, les tables, les contraintes et les index. Ils sont idempotents : on peut les rejouer sans erreur, et les tables se créent sans données.
+
+```bash
+make db-schema
+```
+
+Équivalent script par script :
+
+```bash
+for f in sql/01_schemas.sql sql/02_staging.sql sql/03_mart.sql sql/04_indexes.sql; do
+  docker compose exec -T postgres psql -U postgres -d dataimmo -v ON_ERROR_STOP=1 < "$f"
+done
+```
+
+Vérifier que les tables sont créées et vides :
+
+```bash
+docker compose exec -T postgres psql -U postgres -d dataimmo -c \
+  "SELECT table_schema, table_name FROM information_schema.tables WHERE table_schema IN ('staging','mart') ORDER BY 1, 2;"
+```
+
+Pour repartir de zéro en développement : `docker compose down -v`, puis `docker compose up -d` et `make db-schema`.
+
 ## Connexion DataGrip
 
 Créer une source de données de type PostgreSQL avec les paramètres suivants :

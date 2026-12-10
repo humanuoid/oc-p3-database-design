@@ -12,6 +12,7 @@ Proof of Concept du projet DATAImmo pour Laplace Immo : analyser les transaction
 | `notebooks/` | Notebooks d'exploration et de justification |
 | `scripts/` | Téléchargement et conversion des sources |
 | `compose.yaml`, `.env.example` | Service PostgreSQL |
+| `sql/` | Scripts SQL de création du schéma physique |
 
 ## Prérequis
 
@@ -48,6 +49,7 @@ Proof of Concept du projet DATAImmo pour Laplace Immo : analyser les transaction
 |---|---|
 | `make download` | Télécharger les sources et produire les CSV |
 | `make notebook` | Ouvrir Jupyter Lab sur `notebooks/` |
+| `make db-schema` | Créer les schémas, tables, contraintes et index |
 | `docker compose up -d` | Démarrer PostgreSQL |
 | `docker compose ps` | Vérifier l'état de santé du service |
 | `docker compose stop` | Arrêter le service |
