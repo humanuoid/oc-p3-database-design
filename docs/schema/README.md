@@ -4,6 +4,8 @@
 
 Ce schéma est conçu à partir du dictionnaire des données et des douze besoins métier. Le schéma relationnel pédagogique fourni est utilisé uniquement après la conception autonome, pour comparer les convergences, les écarts et les choix de modélisation.
 
+La correspondance entre les variables sources et les colonnes du modèle figure dans [`source_mapping.md`](source_mapping.md).
+
 Le modèle cible est volontairement adapté au besoin de DATAImmo et au périmètre d'une agence immobilière. Il représente une transaction comme la vente d'un bien :
 
 ```text
@@ -141,7 +143,9 @@ Les dépendances transitives sont donc supprimées des tables métiers.
 | 11. Valeurs foncières moyennes des communes ciblées | `transaction.property_value`, `municipality`, `department.department_code` |
 | 12. Transactions pour 1 000 habitants | `transaction.id`, `municipality`, `municipality_population.total_population`, `reference_year` |
 
-Pour les besoins utilisant un prix au m², les transactions dont la surface est absente ou nulle doivent être exclues du calcul. Pour le besoin 12, l'année de population utilisée devra être explicitement choisie lors de l'intégration.
+Les transactions dont la valeur foncière est absente, ou dont la surface est absente ou nulle, sont rejetées au chargement et journalisées : ces valeurs ne peuvent pas être imputées.
+
+Pour le besoin 12, la population retenue est `total_population`, pour l'année de référence `reference_year`. Cette année est renseignée au chargement, car le fichier source ne la porte pas.
 
 ## Comparaison avec le schéma pédagogique
 
@@ -174,6 +178,7 @@ Dans les deux modèles, une vente est rattachée à un bien et porte une date ai
 ## Fichiers
 
 - [`schema.mmd`](schema.mmd) : source Mermaid ;
+- [`source_mapping.md`](source_mapping.md) : correspondance entre les variables sources et les colonnes du modèle ;
 - [`schema.svg`](schema.svg) : export vectoriel ;
 - [`schema.png`](schema.png) : export image ;
 - [`schema.pdf`](schema.pdf) : export PDF ;

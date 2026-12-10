@@ -1,21 +1,21 @@
 erDiagram
     region {
         int id PK
-        varchar region_name UK
+        varchar(26) region_name UK
     }
 
     department {
         int id PK
         int region_id FK
-        varchar department_code UK
-        varchar department_name
+        varchar(3) department_code UK
+        varchar(43) department_name
     }
 
     municipality {
         int id PK
         int department_id FK
         char(3) municipality_code "clé géographique composée avec department"
-        varchar municipality_name
+        varchar(45) municipality_name
         numeric? latitude
         numeric? longitude
     }
@@ -32,10 +32,10 @@ erDiagram
     property {
         int id PK
         int municipality_id FK
-        varchar street_code
-        varchar parcel_number
-        varchar first_lot_number
-        varchar property_type
+        varchar(4) street_code
+        varchar(4) parcel_number
+        varchar(7) first_lot_number
+        varchar(11) property_type
         numeric built_area_sqm
         int room_count
     }
