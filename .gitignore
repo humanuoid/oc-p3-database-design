@@ -5,6 +5,9 @@ Resources/Data/*.xlsx
 !Resources/Data/dictionnary_template.xlsx
 *.zip
 
+# Configuration locale de la base de données
+.env
+
 # Fichiers propres à la machine ou à OpenChamber
 .DS_Store
 .openchamber/
