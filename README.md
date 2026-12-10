@@ -12,7 +12,7 @@ Proof of Concept du projet DATAImmo pour Laplace Immo : analyser les transaction
 | `notebooks/` | Notebooks d'exploration et de justification |
 | `scripts/` | Téléchargement et conversion des sources |
 | `compose.yaml`, `.env.example` | Service PostgreSQL |
-| `sql/` | Scripts SQL de création du schéma physique |
+| `sql/` | Scripts SQL par phase : `01_structure/` (schéma physique), `02_load/` (chargement des sources) |
 
 ## Prérequis
 
@@ -43,6 +43,13 @@ Proof of Concept du projet DATAImmo pour Laplace Immo : analyser les transaction
 
 4. Se connecter à la base depuis DataGrip : paramètres dans [`docs/database.md`](docs/database.md).
 
+5. Créer le schéma physique, puis charger les sources brutes dans le staging :
+
+   ```bash
+   make db-schema
+   make db-load
+   ```
+
 ## Commandes
 
 | Commande | Rôle |
@@ -50,6 +57,7 @@ Proof of Concept du projet DATAImmo pour Laplace Immo : analyser les transaction
 | `make download` | Télécharger les sources et produire les CSV |
 | `make notebook` | Ouvrir Jupyter Lab sur `notebooks/` |
 | `make db-schema` | Créer les schémas, tables, contraintes et index |
+| `make db-load` | Charger les CSV locaux dans les tables de staging, avec contrôles |
 | `docker compose up -d` | Démarrer PostgreSQL |
 | `docker compose ps` | Vérifier l'état de santé du service |
 | `docker compose stop` | Arrêter le service |

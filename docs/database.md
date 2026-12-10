@@ -49,7 +49,7 @@ Prérequis : Docker Desktop ou OrbStack démarré.
 
 ## Création du schéma physique
 
-Les scripts de `sql/` créent les schémas `staging` et `mart`, les tables, les contraintes et les index. Ils sont idempotents : on peut les rejouer sans erreur, et les tables se créent sans données.
+Les scripts de `sql/01_structure/` créent les schémas `staging` et `mart`, les tables, les contraintes et les index. Ils sont idempotents : on peut les rejouer sans erreur, et les tables se créent sans données. Ils sont exécutés dans l'ordre alphabétique de leurs préfixes (`01_`, `02_`, ...).
 
 ```bash
 make db-schema
@@ -58,7 +58,7 @@ make db-schema
 Équivalent script par script :
 
 ```bash
-for f in sql/01_schemas.sql sql/02_staging.sql sql/03_mart.sql sql/04_indexes.sql; do
+for f in sql/01_structure/*.sql; do
   docker compose exec -T postgres psql -U postgres -d dataimmo -v ON_ERROR_STOP=1 < "$f"
 done
 ```
@@ -71,6 +71,45 @@ docker compose exec -T postgres psql -U postgres -d dataimmo -c \
 ```
 
 Pour repartir de zéro en développement : `docker compose down -v`, puis `docker compose up -d` et `make db-schema`.
+
+## Chargement des sources dans le staging (PH2.2-01)
+
+Les trois CSV locaux de `Resources/Data/` sont chargés tels quels dans les tables de `staging`, dont toutes les colonnes sont en `text` : codes `2A`/`2B`, zéros initiaux et virgules décimales sont préservés. Aucune transformation métier n'est effectuée à cette étape, seule une projection des colonnes retenues (`sql/01_structure/02_staging.sql`) est appliquée. Les CSV restent locaux et hors du dépôt (`.gitignore`) ; le conteneur les monte en lecture seule sur `/data` (`compose.yaml`).
+
+Prérequis : `make download`, `docker compose up -d`, `make db-schema`.
+
+### Procédure scriptée (reproductible, versionnée)
+
+```bash
+make db-load
+```
+
+La cible exécute `sql/02_load/01_load_staging.sql` via `psql` : vidage des tables (`TRUNCATE`), chargement de chaque CSV par `\copy` dans une table temporaire (colonnes `text`, dans l'ordre du fichier), projection vers la table de staging, puis contrôles qui font échouer le script (`ON_ERROR_STOP`) en cas d'écart :
+
+- l'en-tête de chaque CSV est comparé à l'en-tête attendu ;
+- le volume chargé est comparé au nombre de lignes du fichier, passé en `-v` par le Makefile.
+
+Volumes de référence actuels : `raw_transaction` 34 169, `raw_ref_geo` 38 916, `raw_city` 34 991 lignes.
+
+### Procédure DataGrip
+
+Pour chaque table de `staging` (`raw_transaction`, `raw_city`, `raw_ref_geo`) :
+
+1. Vider la table pour rejouer le chargement : `TRUNCATE staging.<table> ;`
+2. Clic droit sur la table, **Import Data from File...**, choisir le CSV dans `Resources/Data/`.
+3. Lecture du fichier : séparateur `;`, **First row is header** coché, charset UTF-8.
+4. Important : passer chaque colonne importée en type **String**. Par défaut, DataGrip détecte les codes comme des entiers (`CODCOM` `001`, `CODDEP` `01`, `com_code` `01001`) et l'import perdrait les zéros initiaux, voire `2A`/`2B` selon l'échantillon.
+5. Mapping : relier chaque colonne source à sa colonne cible (`Date mutation` vers `date_mutation`, etc., voir `sql/02_load/01_load_staging.sql`) et exclure les colonnes non retenues.
+
+Contrôles après import :
+
+```sql
+SELECT 'raw_transaction' AS table_chargee, count(*) FROM staging.raw_transaction
+UNION ALL SELECT 'raw_city', count(*) FROM staging.raw_city
+UNION ALL SELECT 'raw_ref_geo', count(*) FROM staging.raw_ref_geo;
+```
+
+Chaque compteur doit correspondre au nombre de lignes du CSV moins l'en-tête.
 
 ## Connexion DataGrip
 

@@ -9,6 +9,9 @@ services:
       - "${POSTGRES_PORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql
+      # Sources brutes locales, montées en lecture seule pour le chargement (PH2.2-01).
+      # Jamais écrits par le conteneur ; ignorés par Git (.gitignore).
+      - ./Resources/Data:/data:ro
     healthcheck:
       test:
         - CMD-SHELL
