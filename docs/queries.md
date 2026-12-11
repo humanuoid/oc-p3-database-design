@@ -1,8 +1,8 @@
 # Requêtes d'analyse : résultats des besoins métier
 
-Ce document présente les résultats des besoins d'analyse du [`BRIEF.md`](../BRIEF.md) traités à ce jour : volumes de ventes, répartition par région et par nombre de pièces, prix au mètre carré, évolution entre trimestres et communes les plus actives.
+Ce document présente les résultats des douze besoins d'analyse du [`BRIEF.md`](../BRIEF.md) : volumes de ventes, répartitions, prix au mètre carré, évolution entre trimestres, valeurs foncières par commune et transactions rapportées à la population.
 
-Tous les résultats sont obtenus par des requêtes SQL exécutées sur les tables métiers du schéma `mart` de la base PostgreSQL. Les autres besoins seront ajoutés à ce document au fil de leur traitement.
+Tous les résultats sont obtenus par des requêtes SQL exécutées sur les tables métiers du schéma `mart` de la base PostgreSQL.
 
 ## Organisation des livrables
 
@@ -18,8 +18,8 @@ Les requêtes et leurs résultats se régénèrent avec `make db-queries`, aprè
 
 Les points suivants précisent la lecture des besoins. Ils ne constituent pas des résultats.
 
-1. **Périmètre temporel.** La base contient des ventes datées du 2 janvier au 30 juin 2020. Le filtre sur le premier semestre 2020 est écrit explicitement dans les besoins 1 et 2, et le filtre sur le premier trimestre 2020 dans le besoin 9. Les besoins 3 à 6, 8 et 10 ne précisent pas de période : toutes les ventes de la base sont concernées.
-2. **Type de bien.** Les besoins 1, 2, 3, 6, 8 et 10 visent les appartements et le besoin 5 les maisons : le filtre porte sur `property.property_type`. Les besoins 4, 7 et 9 ne précisent pas de type de bien : toutes les ventes sont comptées.
+1. **Périmètre temporel.** La base contient des ventes datées du 2 janvier au 30 juin 2020. Le filtre sur le premier semestre 2020 est écrit explicitement dans les besoins 1 et 2, et le filtre sur le premier trimestre 2020 dans le besoin 9. Les besoins 3 à 6, 8 et 10 à 12 ne précisent pas de période : toutes les ventes de la base sont concernées.
+2. **Type de bien.** Les besoins 1, 2, 3, 6, 8 et 10 visent les appartements et le besoin 5 les maisons : le filtre porte sur `property.property_type`. Les besoins 4, 7, 9, 11 et 12 ne précisent pas de type de bien : toutes les ventes sont comptées.
 3. **Unité de comptage.** Une ligne de `mart.transaction` correspond à une vente d'un bien.
 4. **Besoin 3.** Le besoin ne précise ni période ni exclusion : toutes les ventes d'appartements de la base sont comptées, y compris celles dont le nombre de pièces est nul.
 5. **Besoin 7.** Le taux d'évolution est calculé sur le premier trimestre : (ventes du deuxième trimestre moins ventes du premier trimestre) divisé par les ventes du premier trimestre, exprimé en pourcentage.
@@ -29,6 +29,8 @@ Les points suivants précisent la lecture des besoins. Ils ne constituent pas de
 9. **Besoin 6.** Le classement porte sur la valeur foncière de la vente. La surface affichée est la surface bâtie du bien.
 10. **Besoin 8.** Les appartements de plus de 4 pièces sont ceux de 5 pièces et plus.
 11. **Besoin 10.** La différence en pourcentage est calculée sur le prix au mètre carré des appartements de 2 pièces : prix des 3 pièces moins prix des 2 pièces, divisé par le prix des 2 pièces, exprimé en pourcentage.
+12. **Besoin 11.** Les départements sont sélectionnés par leur code (`06`, `13`, `33`, `59`, `69`). Les communes de ces cinq départements sont classées ensemble sur la moyenne de leurs valeurs foncières : les trois communes retenues sont celles qui ont les moyennes les plus élevées de l'ensemble.
+13. **Besoin 12.** La population retenue est `municipality_population.total_population`, population totale du recensement, pour l'année de référence `2020`. « Plus de 10 000 habitants » s'entend au sens strict. Le ratio est le nombre de transactions multiplié par 1 000 et divisé par la population totale, arrondi à deux décimales ; le classement porte sur le ratio avant arrondi. Aucune commune ayant des transactions n'est dépourvue de population recensée.
 
 ## Résultats
 
@@ -237,6 +239,47 @@ Requête : [`10_difference_prix_m2_appartements_2_et_3_pieces.sql`](../sql/queri
 
 Les prix moyens portent sur 9 773 ventes d'appartements de 2 pièces et 8 966 ventes d'appartements de 3 pièces, soit les mêmes comptages que le besoin 3. Le prix moyen au mètre carré des appartements de 3 pièces est inférieur de 647,47 euros, soit 13,13 %, à celui des appartements de 2 pièces.
 
+### Besoin 11 : valeurs foncières moyennes des 3 communes les mieux classées dans les départements 6, 13, 33, 59 et 69
+
+Requête : [`11_valeurs_foncieres_moyennes_top_3_communes.sql`](../sql/queries/11_valeurs_foncieres_moyennes_top_3_communes.sql) ; résultat : [`11_valeurs_foncieres_moyennes_top_3_communes.csv`](../results/11_valeurs_foncieres_moyennes_top_3_communes.csv)
+
+| Commune | Département | Nombre de ventes | Valeur foncière moyenne (euros) |
+|---|---|---|---|
+| Saint-Jean-Cap-Ferrat | Alpes-Maritimes | 4 | 968 750,00 |
+| Eze | Alpes-Maritimes | 2 | 655 000,00 |
+| Lège-Cap-Ferret | Gironde | 22 | 549 500,64 |
+
+Les cinq départements comptent 425 communes ayant au moins une vente. Les trois communes retenues se répartissent dans deux départements. Les deux moyennes les plus élevées portent sur 4 et 2 ventes. La quatrième commune, Ville-sur-Jarnioux dans le Rhône, affiche une moyenne de 485 300,00 euros.
+
+### Besoin 12 : les 20 communes ayant le plus de transactions pour 1 000 habitants, parmi les communes de plus de 10 000 habitants
+
+Requête : [`12_transactions_pour_1000_habitants.sql`](../sql/queries/12_transactions_pour_1000_habitants.sql) ; résultat : [`12_transactions_pour_1000_habitants.csv`](../results/12_transactions_pour_1000_habitants.csv)
+
+| Commune | Département | Population totale | Nombre de transactions | Transactions pour 1 000 habitants |
+|---|---|---|---|---|
+| Paris 2e Arrondissement | Paris | 21 735 | 127 | 5,84 |
+| Paris 1er Arrondissement | Paris | 16 055 | 78 | 4,86 |
+| Paris 3e Arrondissement | Paris | 34 306 | 161 | 4,69 |
+| Arcachon | Gironde | 11 898 | 55 | 4,62 |
+| La Baule-Escoublac | Loire-Atlantique | 16 797 | 77 | 4,58 |
+| Paris 4e Arrondissement | Paris | 29 390 | 119 | 4,05 |
+| Roquebrune-Cap-Martin | Alpes-Maritimes | 13 041 | 52 | 3,99 |
+| Paris 8e Arrondissement | Paris | 36 250 | 139 | 3,83 |
+| Sanary-sur-Mer | Var | 17 160 | 60 | 3,50 |
+| Paris 9e Arrondissement | Paris | 60 563 | 208 | 3,43 |
+| La Londe-les-Maures | Var | 10 776 | 37 | 3,43 |
+| Paris 6e Arrondissement | Paris | 41 171 | 139 | 3,38 |
+| Saint-Cyr-sur-Mer | Var | 11 725 | 37 | 3,16 |
+| Chantilly | Oise | 11 178 | 35 | 3,13 |
+| Pornichet | Loire-Atlantique | 11 440 | 35 | 3,06 |
+| Saint-Mandé | Val-de-Marne | 22 576 | 69 | 3,06 |
+| Paris 10e Arrondissement | Paris | 86 863 | 264 | 3,04 |
+| Menton | Alpes-Maritimes | 30 981 | 91 | 2,94 |
+| Saint-Hilaire-de-Riez | Vendée | 11 501 | 33 | 2,87 |
+| Vincennes | Val-de-Marne | 50 230 | 141 | 2,81 |
+
+889 communes de plus de 10 000 habitants ont enregistré au moins une transaction. Les ratios affichés vont de 5,84 à 2,81 transactions pour 1 000 habitants ; la commune suivante, Paris 17e Arrondissement, atteint 2,80. Huit arrondissements de Paris figurent dans les vingt premières communes. Deux paires de communes affichent le même ratio après arrondi, 3,43 et 3,06 : leur ordre de classement suit le ratio avant arrondi.
+
 ## Correspondance entre besoins et requêtes
 
 | Besoin | Requête | État |
@@ -251,5 +294,5 @@ Les prix moyens portent sur 9 773 ventes d'appartements de 2 pièces et 8 966 ve
 | 8. Classement des régions selon le prix au mètre carré des appartements de plus de 4 pièces | `08_regions_prix_m2_appartements_plus_de_4_pieces.sql` | Traité |
 | 9. Communes ayant enregistré au moins 50 ventes au premier trimestre 2020 | `09_communes_50_ventes_premier_trimestre.sql` | Traité |
 | 10. Différence en pourcentage du prix au mètre carré entre un appartement de 2 et de 3 pièces | `10_difference_prix_m2_appartements_2_et_3_pieces.sql` | Traité |
-| 11. Valeurs foncières moyennes des 3 communes les mieux classées dans les départements 6, 13, 33, 59 et 69 | | À traiter |
-| 12. Les 20 communes ayant le plus de transactions pour 1 000 habitants, parmi les communes de plus de 10 000 habitants | | À traiter |
+| 11. Valeurs foncières moyennes des 3 communes les mieux classées dans les départements 6, 13, 33, 59 et 69 | `11_valeurs_foncieres_moyennes_top_3_communes.sql` | Traité |
+| 12. Les 20 communes ayant le plus de transactions pour 1 000 habitants, parmi les communes de plus de 10 000 habitants | `12_transactions_pour_1000_habitants.sql` | Traité |
