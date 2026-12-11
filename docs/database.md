@@ -84,12 +84,13 @@ Prérequis : `make download`, `docker compose up -d`, `make db-schema`.
 make db-load
 ```
 
-La cible exécute `sql/02_load/01_load_staging.sql` via `psql` : vidage des tables (`TRUNCATE`), chargement de chaque CSV par `\copy` dans une table temporaire (colonnes `text`, dans l'ordre du fichier), projection vers la table de staging, puis contrôles qui font échouer le script (`ON_ERROR_STOP`) en cas d'écart :
+La cible exécute `sql/02_load/01_load_staging.sql` via `psql`, en trois temps :
 
-- l'en-tête de chaque CSV est comparé à l'en-tête attendu ;
-- le volume chargé est comparé au nombre de lignes du fichier, passé en `-v` par le Makefile.
+1. contrôle des en-têtes : l'en-tête de chaque CSV doit être identique à l'en-tête attendu ;
+2. chargement : vidage des tables (`TRUNCATE`), copie de chaque CSV par `\copy` dans une table temporaire (colonnes `text`, dans l'ordre du fichier), puis recopie des colonnes retenues dans la table de staging ;
+3. contrôle des volumes : le nombre de lignes chargées doit être égal au nombre de lignes du CSV moins l'en-tête, passé en `-v` par le Makefile.
 
-Volumes de référence actuels : `raw_transaction` 34 169, `raw_ref_geo` 38 916, `raw_city` 34 991 lignes.
+Les deux contrôles font échouer le script (`ON_ERROR_STOP`) en cas d'écart. Volumes de référence actuels : `raw_transaction` 34 169, `raw_ref_geo` 38 916, `raw_city` 34 991 lignes.
 
 ### Procédure DataGrip
 
@@ -101,15 +102,24 @@ Pour chaque table de `staging` (`raw_transaction`, `raw_city`, `raw_ref_geo`) :
 4. Important : passer chaque colonne importée en type **String**. Par défaut, DataGrip détecte les codes comme des entiers (`CODCOM` `001`, `CODDEP` `01`, `com_code` `01001`) et l'import perdrait les zéros initiaux, voire `2A`/`2B` selon l'échantillon.
 5. Mapping : relier chaque colonne source à sa colonne cible (`Date mutation` vers `date_mutation`, etc., voir `sql/02_load/01_load_staging.sql`) et exclure les colonnes non retenues.
 
-Contrôles après import :
+### Contrôles après chargement
+
+Que le chargement soit fait par script ou par DataGrip, ces requêtes vérifient les volumes, puis que le brut est conservé (codes `2A`/`2B`, zéros initiaux, virgule décimale) :
 
 ```sql
+-- Volumes : un compteur par table, à comparer au CSV moins l'en-tête
 SELECT 'raw_transaction' AS table_chargee, count(*) FROM staging.raw_transaction
 UNION ALL SELECT 'raw_city', count(*) FROM staging.raw_city
 UNION ALL SELECT 'raw_ref_geo', count(*) FROM staging.raw_ref_geo;
+
+-- Valeurs textuelles conservées telles quelles
+SELECT 'transactions 2A/2B' AS controle, count(*) FROM staging.raw_transaction WHERE code_departement IN ('2A', '2B')
+UNION ALL SELECT 'codes commune à zéro initial', count(*) FROM staging.raw_transaction WHERE code_commune LIKE '0%'
+UNION ALL SELECT 'valeurs foncières à virgule', count(*) FROM staging.raw_transaction WHERE valeur_fonciere LIKE '%,%'
+UNION ALL SELECT 'communes 2A/2B (ref_geo)', count(*) FROM staging.raw_ref_geo WHERE com_code LIKE '2A%' OR com_code LIKE '2B%';
 ```
 
-Chaque compteur doit correspondre au nombre de lignes du CSV moins l'en-tête.
+Résultats attendus avec les sources actuelles : 34 169 / 34 991 / 38 916 lignes, puis 251 / 11 233 / 219 / 366. Un zéro dans la seconde requête signale une conversion involontaire en nombre.
 
 ## Connexion DataGrip
 
