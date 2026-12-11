@@ -34,12 +34,12 @@ db-transform:
 		-v reference_year=2020 \
 		< sql/02_load/02_load_mart.sql
 
-# Phase 3 : exécution des requêtes d'analyse sur les tables métiers.
-# Chaque requête de sql/03_queries/ produit un résultat CSV
+# Exécution des requêtes d'analyse sur les tables métiers.
+# Chaque requête de sql/queries/ produit un résultat CSV
 # de même nom dans results/.
 db-queries:
 	@mkdir -p results
-	@for f in sql/03_queries/*.sql; do \
+	@for f in sql/queries/*.sql; do \
 		echo "$$f" >&2; \
 		docker compose exec -T postgres psql -U postgres -d dataimmo -v ON_ERROR_STOP=1 --csv -q \
 			< $$f > results/$$(basename $${f%.sql}).csv || exit 1; \

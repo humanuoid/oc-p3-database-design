@@ -12,7 +12,7 @@ Proof of Concept du projet DATAImmo pour Laplace Immo : analyser les transaction
 | `notebooks/` | Notebooks d'exploration et de justification |
 | `scripts/` | Téléchargement et conversion des sources |
 | `compose.yaml`, `.env.example` | Service PostgreSQL |
-| `sql/` | Scripts SQL par phase : `01_structure/` (schéma physique), `02_load/` (chargement des sources puis alimentation des tables métiers), `03_queries/` (requêtes d'analyse des besoins métier) |
+| `sql/` | Scripts SQL par phase : `01_structure/` (schéma physique), `02_load/` (chargement des sources puis alimentation des tables métiers), `queries/` (requêtes d'analyse des besoins métier) |
 | `results/` | Résultats CSV des requêtes d'analyse, nommés comme les fichiers SQL correspondants |
 
 ## Prérequis
