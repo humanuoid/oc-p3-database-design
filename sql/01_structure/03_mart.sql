@@ -26,13 +26,16 @@ CREATE TABLE IF NOT EXISTS mart.municipality (
     id                integer GENERATED ALWAYS AS IDENTITY,
     department_id     integer NOT NULL,
     municipality_code char(3) NOT NULL,
-    municipality_name varchar(45) NOT NULL,
+    municipality_name varchar(60) NOT NULL,
     latitude          numeric,  -- facultatif, jamais imputé
     longitude         numeric,
     CONSTRAINT pk_municipality PRIMARY KEY (id),
     CONSTRAINT uq_municipality_geo UNIQUE (department_id, municipality_code),  -- clé géographique composée
     CONSTRAINT fk_municipality_department FOREIGN KEY (department_id) REFERENCES mart.department (id)
 );
+
+-- Bases créées avant PH2.2-02 : nom de commune élargi à 60 caractères.
+ALTER TABLE mart.municipality ALTER COLUMN municipality_name TYPE varchar(60);
 
 CREATE TABLE IF NOT EXISTS mart.municipality_population (
     id                       integer GENERATED ALWAYS AS IDENTITY,

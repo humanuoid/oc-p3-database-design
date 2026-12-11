@@ -65,7 +65,7 @@ SELECT
     c27   -- 1er lot
 FROM src_transaction;
 
--- data_ref_geo.csv (37 colonnes) vers staging.raw_ref_geo (4 colonnes)
+-- data_ref_geo.csv (37 colonnes) vers staging.raw_ref_geo (5 colonnes)
 CREATE TEMP TABLE src_ref_geo (
     c01 text, c02 text, c03 text, c04 text, c05 text, c06 text, c07 text, c08 text,
     c09 text, c10 text, c11 text, c12 text, c13 text, c14 text, c15 text, c16 text,
@@ -75,11 +75,12 @@ CREATE TEMP TABLE src_ref_geo (
 );
 \copy src_ref_geo FROM '/data/data_ref_geo.csv' WITH (FORMAT csv, DELIMITER ';', HEADER true, ENCODING 'UTF8')
 
-INSERT INTO staging.raw_ref_geo (reg_nom, dep_nom, com_code, geolocalisation)
+INSERT INTO staging.raw_ref_geo (reg_nom, dep_nom, com_code, com_nom, geolocalisation)
 SELECT
     c02,  -- reg_nom
     c05,  -- dep_nom
     c06,  -- com_code
+    c12,  -- com_nom
     c37   -- geolocalisation
 FROM src_ref_geo;
 

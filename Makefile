@@ -1,4 +1,4 @@
-.PHONY: download notebook db-schema db-load
+.PHONY: download notebook db-schema db-load db-transform
 
 download:
 	uv run --locked python scripts/download_resources.py
@@ -25,3 +25,11 @@ db-load:
 		-v expected_ref_geo=$$(awk 'END{print NR-1}' Resources/Data/data_ref_geo.csv) \
 		-v expected_city=$$(awk 'END{print NR-1}' Resources/Data/data_cities.csv) \
 		< sql/02_load/01_load_staging.sql
+
+# PH2.2-02 : alimentation des tables métiers à partir du staging.
+# L'année de référence de la population n'est dans aucun fichier source :
+# elle est passée au script.
+db-transform:
+	docker compose exec -T postgres psql -U postgres -d dataimmo -v ON_ERROR_STOP=1 \
+		-v reference_year=2020 \
+		< sql/02_load/02_load_mart.sql

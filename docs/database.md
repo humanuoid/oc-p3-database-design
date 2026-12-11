@@ -121,6 +121,29 @@ UNION ALL SELECT 'communes 2A/2B (ref_geo)', count(*) FROM staging.raw_ref_geo W
 
 Résultats attendus avec les sources actuelles : 34 169 / 34 991 / 38 916 lignes, puis 251 / 11 233 / 219 / 366. Un zéro dans la seconde requête signale une conversion involontaire en nombre.
 
+## Alimentation des tables métiers (PH2.2-02)
+
+Le script `sql/02_load/02_load_mart.sql` remplit les tables de `mart` à partir de celles de `staging`, uniquement par `INSERT INTO ... SELECT`. Les règles appliquées à chaque colonne figurent dans [`source_mapping.md`](schema/source_mapping.md).
+
+Prérequis : `make db-load`.
+
+```bash
+make db-transform
+```
+
+La cible exécute le script via `psql`, avec l'année de référence de la population en paramètre (`reference_year=2020`), car aucun fichier source ne la porte. Le script :
+
+1. vide les six tables métiers, puis remplit `region`, `department`, `municipality`, `municipality_population`, `property` et `transaction` dans cet ordre, pour respecter les clés étrangères ;
+2. rattache chaque ligne par les codes INSEE : une transaction dont la commune ne figure pas dans le référentiel n'est pas chargée ;
+3. convertit les dates (`AAAA/MM/JJ` vers `date`), les surfaces et les valeurs foncières (virgule décimale remplacée par un point) ;
+4. écarte les transactions sans valeur foncière ou sans surface, et affiche leur nombre en fin d'exécution.
+
+Tout le script tient dans une transaction : en cas d'échec, les tables métiers restent dans leur état antérieur. Aucune contrainte n'est désactivée pendant le chargement. Il est rejouable.
+
+Volumes de référence actuels : `region` 19, `department` 110, `municipality` 38 916, `municipality_population` 34 991, `property` 34 151, `transaction` 34 151, et 18 transactions rejetées. La somme `transaction` + transactions rejetées est égale aux 34 169 lignes de `staging.raw_transaction`.
+
+Les communes sans population recensée (3 925) et sans coordonnées (2 171) sont chargées : les requêtes qui ont besoin de la population ou des coordonnées utilisent une jointure interne.
+
 ## Connexion DataGrip
 
 Créer une source de données de type PostgreSQL avec les paramètres suivants :
