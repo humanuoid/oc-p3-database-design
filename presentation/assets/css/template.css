@@ -1,0 +1,248 @@
+/* Charte du deck DATAImmo, reprise du template de présentation OpenClassrooms
+   (Resources/Métier/Présentation - Template.pptx, thème « Laplace Immo »).
+   Structure générale uniquement : couleurs, typographie, grille du canevas
+   1280x720 et composants réutilisables. Les spécificités de chaque slide sont
+   dans slides.css, lié après ce fichier. */
+
+/* Palette et police du template : Arial, titres bleu marine, texte gris
+   foncé, accents corail et saumon, accroches vertes. */
+:root {
+  --navy: #00194c;    /* titres (accent1 du thème) */
+  --ink: #3f3f3f;     /* texte courant et hexagone (dk1) */
+  --coral: #e26064;   /* forme d'accent principale */
+  --salmon: #ee9571;  /* forme d'accent secondaire */
+  --green: #2e7a40;   /* accroche et puces */
+  --mist: #f2f2f2;    /* formes géométriques claires et fonds de blocs (dk2) */
+  --steel: #a5a5a5;   /* filets et flèches (lt2) */
+  --foot: #9e9e9e;    /* pied de page */
+  --rule: #d8d8d8;    /* bordures de tableau */
+  --font: Arial, "Liberation Sans", Helvetica, sans-serif;
+}
+
+/* Base reveal : fond blanc, alignement à gauche, chaque slide est un canevas
+   fixe de 1280x720 px. */
+html,
+body {
+  background: #fff;
+}
+.reveal-viewport {
+  background: #fff;
+}
+.reveal {
+  font-family: var(--font);
+  font-size: 24px;
+  font-weight: normal;
+  color: var(--ink);
+}
+.reveal .slides {
+  text-align: left;
+}
+.reveal .slides > section {
+  box-sizing: border-box;
+  height: 720px;
+  overflow: hidden;
+  background: #fff;
+}
+.reveal .slides section aside.notes {
+  display: none;
+}
+html.print-pdf .reveal .controls,
+html.print-pdf .reveal .progress {
+  display: none !important;
+}
+
+/* Réinitialisation des styles par défaut de reveal à l'intérieur d'une slide.
+   :where() garde une spécificité nulle : les classes des composants (accroche
+   verte, en-têtes gris des tableaux) restent prioritaires. */
+.slide :where(h1, h2, h3, h4, p, ul, ol, figure, blockquote) {
+  margin: 0;
+  padding: 0;
+}
+.slide :is(h1, h2, h3, h4) {
+  color: var(--navy);
+  font-family: var(--font);
+  font-weight: bold;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  text-shadow: none;
+}
+.slide :where(p, li, td, th, figcaption) {
+  color: var(--ink);
+  font-family: var(--font);
+}
+.slide :where(ul, ol) {
+  list-style: none;
+}
+.slide img {
+  margin: 0;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  box-shadow: none;
+  background: none;
+}
+.slide strong {
+  color: var(--navy);
+}
+
+/* Grille du template, reprise en pixels (1 in = 128 px) :
+   titre en haut à gauche, drapeau corail en haut à droite, accroche verte
+   sous le titre, pied de page en bas. */
+.slide {
+  position: relative;
+}
+.s-title {
+  position: absolute;
+  left: 55px;
+  top: 22px;
+  width: 1000px;
+  font-size: 56px;
+  line-height: 0.95;
+}
+.s-kicker {
+  position: absolute;
+  left: 55px;
+  top: 150px;
+  width: 1100px;
+  font-size: 27px;
+  line-height: 1.15;
+  color: var(--green);
+}
+.s-body {
+  position: absolute;
+  left: 55px;
+  top: 198px;
+  width: 1170px;
+  height: 400px;
+}
+.s-foot {
+  position: absolute;
+  left: 32px;
+  top: 612px;
+  width: 1216px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 16px;
+  line-height: 1.3;
+  color: var(--foot);
+}
+
+/* Formes géométriques du template : triangle clair et parallélogramme corail. */
+.deco-tri {
+  position: absolute;
+  background: var(--mist);
+  clip-path: polygon(100% 0, 0 100%, 100% 100%);
+}
+.deco-flag {
+  position: absolute;
+  background: var(--coral);
+  clip-path: polygon(25% 0, 100% 0, 75% 100%, 0 100%);
+}
+.slide.content .deco-flag {
+  top: 0;
+  right: 0;
+  width: 152px;
+  height: 67px;
+  clip-path: polygon(25% 0, 100% 0, 100% 100%, 0 100%);
+}
+
+/* Puces vertes. */
+.bullets li {
+  position: relative;
+  margin: 0 0 14px;
+  padding-left: 30px;
+  font-size: 23px;
+  line-height: 1.3;
+}
+.bullets li::before {
+  content: "•";
+  position: absolute;
+  left: 6px;
+  color: var(--green);
+}
+
+/* Deux colonnes de texte, titre gris foncé gras comme dans le template. */
+.cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 56px;
+}
+.col-title {
+  margin: 0 0 20px !important;
+  font-size: 30px;
+  color: var(--ink) !important;
+}
+
+/* Blocs d'information : fond clair, liseré corail, chiffre clé en bleu marine. */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 28px;
+}
+.card {
+  background: var(--mist);
+  border-top: 6px solid var(--coral);
+  padding: 22px 26px 24px;
+}
+.card h3 {
+  font-size: 24px;
+}
+.card .fig {
+  margin: 14px 0 2px;
+  font-size: 46px;
+  line-height: 1;
+  font-weight: bold;
+  color: var(--navy);
+  font-variant-numeric: tabular-nums;
+}
+.card .unit {
+  font-size: 19px;
+  color: var(--ink);
+}
+.card p {
+  margin-top: 12px;
+  font-size: 19px;
+  line-height: 1.3;
+}
+
+/* Tableau : en-tête gris, filets fins, première colonne en gras. */
+.tbl {
+  width: 100%;
+  border-collapse: collapse;
+  border-spacing: 0;
+  font-size: 21px;
+  line-height: 1.25;
+}
+.tbl th {
+  padding: 10px 16px 12px;
+  border-bottom: 2px solid var(--steel);
+  font-size: 17px;
+  font-weight: bold;
+  text-align: left;
+  color: var(--foot) !important;
+}
+.tbl td {
+  padding: 11px 16px;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: top;
+}
+.tbl td:first-child {
+  font-weight: bold;
+  color: var(--navy);
+}
+.tbl td.num,
+.tbl th.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Repère de lecture : bandeau clair à liseré vert. */
+.takeaway {
+  border-left: 6px solid var(--green);
+  background: var(--mist);
+  padding: 16px 22px;
+  font-size: 22px;
+  line-height: 1.3;
+}

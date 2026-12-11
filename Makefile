@@ -1,4 +1,4 @@
-.PHONY: download notebook db-schema db-load db-transform db-queries
+.PHONY: download notebook db-schema db-load db-transform db-queries start build pdf
 
 download:
 	uv run --locked python scripts/download_resources.py
@@ -44,4 +44,15 @@ db-queries:
 		docker compose exec -T postgres psql -U postgres -d dataimmo -v ON_ERROR_STOP=1 --csv -q \
 			< $$f > results/$$(basename $${f%.sql}).csv || exit 1; \
 	done
+
+# Présentation reveal.js (P3) : les cibles détaillées sont dans presentation/Makefile.
+# start sert le deck en local, build produit le HTML autonome, pdf produit l'export PDF.
+start:
+	$(MAKE) -C presentation start
+
+build:
+	$(MAKE) -C presentation build
+
+pdf:
+	$(MAKE) -C presentation pdf
 

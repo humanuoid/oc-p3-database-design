@@ -14,12 +14,14 @@ Proof of Concept du projet DATAImmo pour Laplace Immo : analyser les transaction
 | `compose.yaml`, `.env.example` | Service PostgreSQL |
 | `sql/` | Scripts SQL par phase : `01_structure/` (schéma physique), `02_load/` (chargement des sources puis alimentation des tables métiers), `queries/` (requêtes d'analyse des besoins métier) |
 | `results/` | Résultats CSV des requêtes d'analyse, nommés comme les fichiers SQL correspondants |
+| `presentation/` | Présentation reveal.js du projet et export PDF ([`presentation/README.md`](presentation/README.md)) |
 
 ## Prérequis
 
 - [uv](https://docs.astral.sh/uv/), pour l'environnement Python (3.12 ou plus) ;
 - Docker, via Docker Desktop ou OrbStack, pour PostgreSQL ;
-- Node.js et npm, uniquement pour le rendu du schéma ;
+- Node.js et npm, pour le rendu du schéma et pour la présentation ;
+- Google Chrome, pour l'export PDF de la présentation ;
 - DataGrip, pour se connecter à la base.
 
 ## Démarrage
@@ -62,6 +64,9 @@ Proof of Concept du projet DATAImmo pour Laplace Immo : analyser les transaction
 | `make db-load` | Charger les CSV locaux dans les tables de staging, avec contrôles |
 | `make db-transform` | Alimenter les tables métiers à partir du staging |
 | `make db-queries` | Exécuter les requêtes d'analyse et écrire leurs résultats dans `results/` |
+| `make start` | Servir la présentation sur http://localhost:8080, avec rechargement automatique |
+| `make build` | Produire la présentation en HTML autonome : `presentation/dist/index.html` |
+| `make pdf` | Produire l'export PDF de la présentation : `presentation/dist/presentation.pdf` |
 | `docker compose up -d` | Démarrer PostgreSQL |
 | `docker compose ps` | Vérifier l'état de santé du service |
 | `docker compose stop` | Arrêter le service |
@@ -76,3 +81,4 @@ Le rendu du schéma se fait avec `npm ci` puis `npm run schema:render`.
 - [Correspondance entre sources et modèle](docs/schema/source_mapping.md)
 - [Base de données PostgreSQL](docs/database.md)
 - [Résultats des requêtes d'analyse](docs/queries.md)
+- [Présentation du projet](presentation/README.md)

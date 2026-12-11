@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Création et utilisation de la base de données · DATAImmo</title>
+  <link rel="stylesheet" href="assets/vendor/reveal/reveal.css">
+  <link rel="stylesheet" href="assets/css/template.css">
+  <link rel="stylesheet" href="assets/css/slides.css">
+</head>
+<body>
+  <div class="reveal">
+    <div class="slides">
+
+      <!-- 1 · couverture : mise en page du template (photo, hexagone, logo) -->
+      <section class="slide cover" id="couverture">
+        <div class="deco-tri" aria-hidden="true"></div>
+        <figure class="cover-photo">
+          <img src="assets/img/skyscrapers.jpg" alt="Immeubles de bureaux vus en contre-plongée">
+        </figure>
+        <div class="cover-hex" aria-hidden="true"></div>
+        <img class="cover-house" src="assets/img/house.png" alt="">
+        <div class="cover-text">
+          <h1>Création et utilisation de la base de données</h1>
+          <p class="cover-sub">Analyse des transactions immobilières du premier semestre 2020</p>
+          <p class="cover-meta">DATAImmo · Projet 3 · Emmanuel</p>
+        </div>
+        <img class="cover-logo" src="assets/img/laplace-immo.png" alt="Laplace Immo">
+        <aside class="notes">
+          <p>Bonjour. Je présente le projet DATAImmo réalisé pour Laplace Immo&nbsp;: la création d’une base de données relationnelle et son utilisation pour analyser les transactions immobilières du premier semestre 2020.</p>
+          <p>La présentation suit le déroulé du projet, du contexte jusqu’aux résultats des analyses.</p>
+        </aside>
+      </section>
+
+      <!-- 2 · contexte : photo d'horizon à droite, texte à gauche -->
+      <section class="slide split" id="contexte">
+        <div class="deco-tri" aria-hidden="true"></div>
+        <div class="deco-flag" aria-hidden="true"></div>
+        <h2 class="s-title">Contexte du projet</h2>
+        <p class="s-kicker">Suivre le marché des ventes immobilières</p>
+        <div class="s-body">
+          <ul class="bullets">
+            <li>Laplace Immo veut suivre les ventes immobilières en France.</li>
+            <li>DATAImmo est une première preuve de faisabilité (POC).</li>
+            <li>L’étude porte sur les ventes du premier semestre 2020.</li>
+            <li>Douze questions métier sont traitées en SQL.</li>
+          </ul>
+          <ol class="flow">
+            <li>Des fichiers de ventes</li>
+            <li>Une base de données organisée</li>
+            <li>Des réponses aux questions métier</li>
+          </ol>
+        </div>
+        <figure class="split-photo">
+          <img src="assets/img/skyline.jpg" alt="Panorama de ville au coucher du soleil">
+        </figure>
+        <footer class="s-foot">
+          <span>DATAImmo · Laplace Immo</span>
+          <span class="s-num">2 / 11</span>
+        </footer>
+        <aside class="notes">
+          <p>Laplace Immo veut suivre le marché des ventes immobilières. DATAImmo est une première preuve de faisabilité, limitée au premier semestre 2020.</p>
+          <p>Les fichiers de ventes sont d’abord organisés dans une base de données, puis interrogés pour répondre aux douze questions métier.</p>
+        </aside>
+      </section>
+
+      <!-- 3 · sauvegarde et conformité RGPD -->
+      <section class="slide content backup" id="sauvegarde">
+        <div class="deco-flag" aria-hidden="true"></div>
+        <h2 class="s-title">La stratégie de sauvegarde et la conformité RGPD</h2>
+        <p class="s-kicker">Protéger les données et pouvoir les reconstituer</p>
+        <div class="s-body">
+          <div class="cols">
+            <div>
+              <h3 class="col-title">Sauvegarde</h3>
+              <ul class="bullets">
+                <li>Les fichiers sources peuvent être téléchargés de nouveau à tout moment.</li>
+                <li>Les scripts de création et de chargement de la base sont conservés dans un dépôt Git.</li>
+                <li>La base peut donc être reconstruite à l’identique, et les résultats des analyses sont enregistrés.</li>
+              </ul>
+            </div>
+            <div>
+              <h3 class="col-title">Conformité RGPD</h3>
+              <ul class="bullets">
+                <li>Seules les données nécessaires aux douze analyses sont conservées.</li>
+                <li>Le nom de l’acquéreur, seule donnée nominative des fichiers, n’est pas chargé dans la base.</li>
+                <li>Une vente est décrite par un montant, une date, la surface du bien et sa commune.</li>
+                <li>Les fichiers sources restent sur le poste de travail, hors du dépôt.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <footer class="s-foot">
+          <span>DATAImmo · Laplace Immo</span>
+          <span class="s-num">3 / 11</span>
+        </footer>
+        <aside class="notes">
+          <p>La sauvegarde repose sur la reconstitution&nbsp;: les fichiers sources restent téléchargeables et les scripts sont versionnés, la base peut donc être reconstruite à l’identique.</p>
+          <p>Côté RGPD, seules les données utiles aux analyses sont chargées, et le nom de l’acquéreur est exclu.</p>
+        </aside>
+      </section>
+
+      <!-- 4 · données initiales : un bloc par fichier source -->
+      <section class="slide content sources" id="donnees">
+        <div class="deco-flag" aria-hidden="true"></div>
+        <h2 class="s-title">Les données initiales</h2>
+        <p class="s-kicker">Trois sources complémentaires pour décrire le marché</p>
+        <div class="s-body">
+          <div class="cards">
+            <div class="card">
+              <h3>Ventes immobilières</h3>
+              <p class="fig">34&nbsp;169</p>
+              <p class="unit">ventes recensées</p>
+              <p>Date, type de bien, montant, surface et nombre de pièces de chaque vente.</p>
+            </div>
+            <div class="card">
+              <h3>Territoires</h3>
+              <p class="fig">38&nbsp;916</p>
+              <p class="unit">communes</p>
+              <p>Régions, départements, communes et coordonnées géographiques.</p>
+            </div>
+            <div class="card">
+              <h3>Populations</h3>
+              <p class="fig">34&nbsp;991</p>
+              <p class="unit">communes renseignées</p>
+              <p>Population totale de chaque commune, issue du recensement.</p>
+            </div>
+          </div>
+          <p class="note">Les ventes proviennent des fichiers des valeurs foncières. La période couverte s’étend du 2 janvier au 30 juin 2020.</p>
+        </div>
+        <footer class="s-foot">
+          <span>DATAImmo · Laplace Immo</span>
+          <span class="s-num">4 / 11</span>
+        </footer>
+        <aside class="notes">
+          <p>Trois fichiers servent de point de départ&nbsp;: les ventes, les territoires et les populations. Toutes les informations présentées proviennent de ces trois sources.</p>
+        </aside>
+      </section>
+
+      <!-- 5 · dictionnaire des données : chaque variable reliée à une analyse -->
+      <section class="slide content dictionary" id="dictionnaire">
+        <div class="deco-flag" aria-hidden="true"></div>
+        <h2 class="s-title">L’extrait du dictionnaire des données</h2>
+        <p class="s-kicker">Chaque information conservée sert à une analyse</p>
+        <div class="s-body">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>Information</th>
+                <th>Ce qu’elle décrit</th>
+                <th>Analyse à laquelle elle sert</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Date de vente</td>
+                <td>Le jour de la transaction</td>
+                <td>Évolution entre les deux trimestres</td>
+              </tr>
+              <tr>
+                <td>Valeur foncière</td>
+                <td>Le montant de la vente</td>
+                <td>Appartements les plus chers</td>
+              </tr>
+              <tr>
+                <td>Type de bien</td>
+                <td>Appartement ou maison</td>
+                <td>Ventes d’appartements</td>
+              </tr>
+              <tr>
+                <td>Surface bâtie</td>
+                <td>La surface du bien, en mètres carrés</td>
+                <td>Prix au mètre carré</td>
+              </tr>
+              <tr>
+                <td>Nombre de pièces</td>
+                <td>La taille du logement</td>
+                <td>Répartition des ventes par pièce</td>
+              </tr>
+              <tr>
+                <td>Commune et département</td>
+                <td>La localisation du bien</td>
+                <td>Classements par territoire</td>
+              </tr>
+              <tr>
+                <td>Population totale</td>
+                <td>Le nombre d’habitants de la commune</td>
+                <td>Transactions pour 1&nbsp;000 habitants</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <footer class="s-foot">
+          <span>DATAImmo · Laplace Immo</span>
+          <span class="s-num">5 / 11</span>
+        </footer>
+        <aside class="notes">
+          <p>Le dictionnaire des données décrit chaque information conservée et la relie à une question d’analyse. L’extrait présente les sept informations les plus utilisées.</p>
+          <p>Le dictionnaire complet figure dans le dossier <code>docs</code> du dépôt.</p>
+        </aside>
+      </section>
+
+      <!-- 6 · schéma relationnel : chaîne région → vente, population rattachée
+           à la commune. Les nombres sont les volumes chargés dans la base. -->
+      <section class="slide content schema" id="schema">
+        <div class="deco-flag" aria-hidden="true"></div>
+        <h2 class="s-title">Le schéma relationnel normalisé</h2>
+        <p class="s-kicker">Relier les territoires, les biens et les ventes</p>
+        <div class="s-body">
+          <div class="flowmap">
+            <div class="node" style="left: 0">
+              <h3>Région</h3>
+              <span class="count">19</span>
+            </div>
+            <div class="link" style="left: 170px"><span>regroupe</span></div>
+            <div class="node" style="left: 250px">
+              <h3>Département</h3>
+              <span class="count">110</span>
+            </div>
+            <div class="link" style="left: 420px"><span>contient</span></div>
+            <div class="node" style="left: 500px">
+              <h3>Commune</h3>
+              <span class="count">38&nbsp;916</span>
+            </div>
+            <div class="link" style="left: 670px"><span>localise</span></div>
+            <div class="node" style="left: 750px">
+              <h3>Bien immobilier</h3>
+              <span class="count">34&nbsp;151</span>
+            </div>
+            <div class="link" style="left: 920px"><span>est vendu</span></div>
+            <div class="node" style="left: 1000px">
+              <h3>Vente</h3>
+              <span class="count">34&nbsp;151</span>
+            </div>
+            <div class="vlink"><span>recense</span></div>
+            <div class="node" style="left: 500px; top: 164px">
+              <h3>Population</h3>
+              <span class="count">34&nbsp;991</span>
+            </div>
+          </div>
+          <p class="takeaway">Chaque information n’est stockée qu’une fois&nbsp;: une vente ne répète pas le nom de sa commune.</p>
+        </div>
+        <footer class="s-foot">
+          <span>DATAImmo · Laplace Immo</span>
+          <span class="s-num">6 / 11</span>
+        </footer>
+        <aside class="notes">
+          <p>Le modèle suit l’organisation réelle des données&nbsp;: une région regroupe des départements, un département contient des communes, une commune localise les biens, et un bien est vendu lors d’une vente.</p>
+          <p>La population est rattachée à chaque commune et à une année de référence. Les nombres affichés sont les volumes chargés dans la base.</p>
+        </aside>
+      </section>
+
+      <!-- 7 · base chargée : volume des ventes et contenu de la base -->
+      <section class="slide content loaded" id="base-chargee">
+        <div class="deco-flag" aria-hidden="true"></div>
+        <h2 class="s-title">La base de données avec les tables créées et les données chargées</h2>
+        <p class="s-kicker">Des fichiers bruts à une base prête pour l’analyse</p>
+        <div class="s-body">
+          <div class="lead">
+            <p class="fig">34&nbsp;151</p>
+            <p class="label">ventes disponibles pour l’analyse</p>
+            <p class="note">18 ventes incomplètes, sans montant ou sans surface, ont été écartées. Elles représentent 0,05&nbsp;% des ventes reçues.</p>
+          </div>
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>Contenu de la base</th>
+                <th class="num">Quantité</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Régions</td>
+                <td class="num">19</td>
+              </tr>
+              <tr>
+                <td>Départements</td>
+                <td class="num">110</td>
+              </tr>
+              <tr>
+                <td>Communes</td>
+                <td class="num">38&nbsp;916</td>
+              </tr>
+              <tr>
+                <td>Populations communales</td>
+                <td class="num">34&nbsp;991</td>
+              </tr>
+              <tr>
+                <td>Biens immobiliers</td>
+                <td class="num">34&nbsp;151</td>
+              </tr>
+              <tr>
+                <td>Ventes</td>
+                <td class="num">34&nbsp;151</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <footer class="s-foot">
+          <span>DATAImmo · Laplace Immo</span>
+          <span class="s-num">7 / 11</span>
+        </footer>
+        <aside class="notes">
+          <p>Après chargement, la base contient 34&nbsp;151 ventes exploitables, reliées aux communes, aux départements et aux régions.</p>
+          <p>Les 18 ventes incomplètes ont été écartées&nbsp;: elles représentent 0,05&nbsp;% des ventes reçues.</p>
+        </aside>
+      </section>
+
+      <!-- 8 · preuves du chargement : contrôles et résultat de chaque contrôle -->
+      <section class="slide content checks" id="controles">
+        <div class="deco-flag" aria-hidden="true"></div>
+        <h2 class="s-title">Les requêtes qui démontrent le bon chargement des données</h2>
+        <p class="s-kicker">Vérifier avant d’interpréter</p>
+        <div class="s-body">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>Contrôle</th>
+                <th>Résultat</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Les trois fichiers sont lus en entier</td>
+                <td>34&nbsp;169 ventes, 38&nbsp;916 communes et 34&nbsp;991 populations chargées</td>
+              </tr>
+              <tr>
+                <td>Aucune vente ne manque</td>
+                <td>34&nbsp;151 ventes valides et 18 écartées, soit 34&nbsp;169 lignes</td>
+              </tr>
+              <tr>
+                <td>Les codes géographiques sont conservés</td>
+                <td>Départements 2A et 2B de Corse et zéros initiaux des codes préservés</td>
+              </tr>
+              <tr>
+                <td>Les montants sont exacts</td>
+                <td>Les 219 montants décimaux sont convertis sans perte de valeur</td>
+              </tr>
+              <tr>
+                <td>Chaque vente est située</td>
+                <td>Les 34&nbsp;151 ventes valides sont rattachées à leur commune</td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="takeaway">Chaque ligne d’un fichier source est chargée ou expliquée&nbsp;: aucun écart n’est masqué.</p>
+        </div>
+        <footer class="s-foot">
+          <span>DATAImmo · Laplace Immo</span>
+          <span class="s-num">8 / 11</span>
+        </footer>
+        <aside class="notes">
+          <p>Cinq contrôles vérifient le chargement&nbsp;: les fichiers sont lus en entier, aucune vente ne manque, les codes géographiques et les montants sont conservés fidèlement, et chaque vente est rattachée à sa commune.</p>
+        </aside>
+      </section>
+
+      <!-- 9 · les douze besoins métier et leur résultat principal.
+           Valeurs issues de docs/queries.md et de results/. -->
+      <section class="slide content results" id="resultats">
+        <div class="deco-flag" aria-hidden="true"></div>
+        <h2 class="s-title">Requêtes SQL et résultats</h2>
+        <p class="s-kicker">Douze besoins métier, douze résultats</p>
+        <div class="s-body">
+          <div class="results">
+            <div class="result">
+              <p class="q"><span class="n">1</span>Appartements vendus au 1er semestre 2020</p>
+              <p class="v">31&nbsp;362</p>
+            </div>
+            <div class="result">
+              <p class="q"><span class="n">2</span>Ventes d’appartements en Île-de-France</p>
+              <p class="v">13&nbsp;989 <small>ventes</small></p>
+            </div>
+            <div class="result">
+              <p class="q"><span class="n">3</span>Part des appartements de 2 ou 3 pièces</p>
+              <p class="v">59,75&nbsp;%</p>
+            </div>
+            <div class="result">
+              <p class="q"><span class="n">4</span>Prix au m² le plus élevé&nbsp;: Paris</p>
+              <p class="v">12&nbsp;129&nbsp;€ <small>/ m²</small></p>
+            </div>
+            <div class="result">
+              <p class="q"><span class="n">5</span>Maison en Île-de-France, prix moyen au m²</p>
+              <p class="v">3&nbsp;998&nbsp;€ <small>/ m²</small></p>
+            </div>
+            <div class="result">
+              <p class="q"><span class="n">6</span>Appartement le plus cher</p>
+              <p class="v">9&nbsp;000&nbsp;000&nbsp;€</p>
+            </div>
+            <div class="result">
+              <p class="q"><span class="n">7</span>Évolution des ventes du 1er au 2e trimestre</p>
+              <p class="v">+3,66&nbsp;%</p>
+            </div>
+            <div class="result">
+              <p class="q"><span class="n">8</span>Île-de-France, appartements de 5 pièces et plus</p>
+              <p class="v">8&nbsp;015&nbsp;€ <small>/ m²</small></p>
+            </div>
+            <div class="result">
+              <p class="q"><span class="n">9</span>50 ventes et plus au 1er trimestre</p>
+              <p class="v">48 <small>communes</small></p>
+            </div>
+            <div class="result">
+              <p class="q"><span class="n">10</span>Prix au m² des 3 pièces face aux 2 pièces</p>
+              <p class="v">−13,13&nbsp;%</p>
+            </div>
+            <div class="result">
+              <p class="q"><span class="n">11</span>Saint-Jean-Cap-Ferrat, valeur foncière moyenne</p>
+              <p class="v">968&nbsp;750&nbsp;€</p>
+            </div>
+            <div class="result">
+              <p class="q"><span class="n">12</span>Paris 2e arrondissement, pour 1&nbsp;000 habitants</p>
+              <p class="v">5,84 <small>transactions</small></p>
+            </div>
+          </div>
+          <p class="takeaway">Près de 45&nbsp;% des ventes d’appartements ont lieu en Île-de-France, et 6 sur 10 concernent des appartements de 2 ou 3 pièces.</p>
+        </div>
+        <footer class="s-foot">
+          <span>DATAImmo · Laplace Immo</span>
+          <span class="s-num">9 / 11</span>
+        </footer>
+        <aside class="notes">
+          <p>Les douze questions métier ont chacune une réponse chiffrée. Les prix au mètre carré sont arrondis à l’euro.</p>
+          <p>Les résultats complets sont enregistrés dans le dossier <code>results</code> du dépôt.</p>
+        </aside>
+      </section>
+
+      <!-- 10 · requête détaillée : besoin 7, évolution des ventes entre les
+           deux trimestres (16 769 puis 17 382 ventes, +613, +3,66 %). -->
+      <section class="slide content" id="requete">
+        <div class="deco-flag" aria-hidden="true"></div>
+        <h2 class="s-title">Requête 7&nbsp;: évolution des ventes entre deux trimestres</h2>
+        <p class="s-kicker">Une activité un peu plus élevée au deuxième trimestre</p>
+        <div class="s-body">
+          <div class="qa">
+            <p class="question">Le nombre de ventes a-t-il progressé entre le premier et le deuxième trimestre 2020&nbsp;?</p>
+            <p class="method">Les ventes de janvier à mars sont comparées à celles d’avril à juin, tous types de biens confondus.</p>
+            <ul class="answer">
+              <li>
+                <strong>16&nbsp;769</strong>
+                <span>ventes du 1er trimestre</span>
+              </li>
+              <li>
+                <strong>17&nbsp;382</strong>
+                <span>ventes du 2e trimestre</span>
+              </li>
+              <li>
+                <strong>+3,66&nbsp;%</strong>
+                <span>d’évolution</span>
+              </li>
+            </ul>
+            <p class="comment">L’activité progresse légèrement&nbsp;: 613 ventes supplémentaires entre les deux périodes.</p>
+          </div>
+          <svg class="chart" viewBox="0 0 520 400" role="img" aria-label="16 769 ventes au premier trimestre, 17 382 ventes au deuxième trimestre, soit 613 ventes supplémentaires">
+            <rect x="50" y="24" width="16" height="16" fill="#e26064"></rect>
+            <text x="76" y="38" font-size="17" fill="#3f3f3f">613 ventes supplémentaires au 2e trimestre</text>
+            <line x1="50" y1="322" x2="516" y2="322" stroke="#a5a5a5" stroke-width="2"></line>
+            <line x1="90" y1="104" x2="516" y2="104" stroke="#a5a5a5" stroke-width="1.5" stroke-dasharray="5 5"></line>
+            <rect class="bar" x="90" y="104" width="130" height="218" fill="#00194c"></rect>
+            <rect class="bar" x="300" y="104" width="130" height="218" fill="#00194c"></rect>
+            <rect class="bar" x="300" y="96" width="130" height="8" fill="#e26064"></rect>
+            <text x="155" y="88" text-anchor="middle" font-size="26" font-weight="bold" fill="#00194c">16&#160;769</text>
+            <text x="365" y="78" text-anchor="middle" font-size="26" font-weight="bold" fill="#00194c">17&#160;382</text>
+            <text x="155" y="352" text-anchor="middle" font-size="19" fill="#3f3f3f">1er trimestre</text>
+            <text x="155" y="374" text-anchor="middle" font-size="15" fill="#9e9e9e">janvier à mars</text>
+            <text x="365" y="352" text-anchor="middle" font-size="19" fill="#3f3f3f">2e trimestre</text>
+            <text x="365" y="374" text-anchor="middle" font-size="15" fill="#9e9e9e">avril à juin</text>
+          </svg>
+        </div>
+        <footer class="s-foot">
+          <span>DATAImmo · Laplace Immo</span>
+          <span class="s-num">10 / 11</span>
+        </footer>
+        <aside class="notes">
+          <p>La requête&nbsp;7 compare le nombre de ventes des deux trimestres. Il passe de 16&nbsp;769 à 17&nbsp;382, soit 613 ventes supplémentaires et une progression de 3,66&nbsp;%.</p>
+          <p>La hausse est réelle, mais elle reste modérée.</p>
+        </aside>
+      </section>
+
+      <!-- 11 · conclusion : mise en page de la couverture, chiffres à retenir -->
+      <section class="slide cover closing" id="conclusion">
+        <div class="deco-tri" aria-hidden="true"></div>
+        <figure class="cover-photo">
+          <img src="assets/img/skyscrapers.jpg" alt="Immeubles de bureaux vus en contre-plongée">
+        </figure>
+        <div class="cover-hex" aria-hidden="true"></div>
+        <img class="cover-house" src="assets/img/house.png" alt="">
+        <div class="cover-text">
+          <p class="cover-kicker">Conclusion</p>
+          <h1>Merci&nbsp;!</h1>
+          <p class="cover-sub">Les ventes du premier semestre 2020 sont organisées, contrôlées et prêtes pour de nouvelles analyses.</p>
+          <ul class="cover-stats">
+            <li>
+              <strong>34&nbsp;151</strong>
+              <span>ventes analysées</span>
+            </li>
+            <li>
+              <strong>12</strong>
+              <span>besoins métier traités</span>
+            </li>
+            <li>
+              <strong>+3,66&nbsp;%</strong>
+              <span>de ventes au 2e trimestre</span>
+            </li>
+          </ul>
+        </div>
+        <img class="cover-logo" src="assets/img/laplace-immo.png" alt="Laplace Immo">
+        <aside class="notes">
+          <p>En conclusion, la base est construite, chargée et vérifiée, et les douze questions métier sont traitées. Elle peut accueillir d’autres périodes ou de nouvelles analyses.</p>
+          <p>Merci de votre attention.</p>
+        </aside>
+      </section>
+
+    </div>
+  </div>
+
+  <script src="assets/vendor/reveal/reveal.js"></script>
+  <script src="assets/vendor/reveal/notes.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

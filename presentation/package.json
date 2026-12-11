@@ -1,0 +1,19 @@
+{
+  "name": "dataimmo-presentation",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Deck reveal.js du projet DATAImmo (P3), construit sur le template de présentation OpenClassrooms",
+  "scripts": {
+    "postinstall": "node scripts/sync-vendor.mjs",
+    "vendor": "node scripts/sync-vendor.mjs",
+    "prestart": "node scripts/sync-vendor.mjs",
+    "prebuild": "node scripts/sync-vendor.mjs",
+    "start": "node scripts/serve.mjs",
+    "build": "node scripts/build.mjs",
+    "pdf": "node scripts/pdf.mjs",
+    "shots": "node scripts/pdf.mjs shots"
+  },
+  "dependencies": {
+    "reveal.js": "5.2.1"
+  }
+}
