@@ -12,7 +12,8 @@ Proof of Concept du projet DATAImmo pour Laplace Immo : analyser les transaction
 | `notebooks/` | Notebooks d'exploration et de justification |
 | `scripts/` | Téléchargement et conversion des sources |
 | `compose.yaml`, `.env.example` | Service PostgreSQL |
-| `sql/` | Scripts SQL par phase : `01_structure/` (schéma physique), `02_load/` (chargement des sources puis alimentation des tables métiers) |
+| `sql/` | Scripts SQL par phase : `01_structure/` (schéma physique), `02_load/` (chargement des sources puis alimentation des tables métiers), `03_queries/` (requêtes d'analyse des besoins métier) |
+| `results/` | Résultats CSV des requêtes d'analyse, nommés comme les fichiers SQL correspondants |
 
 ## Prérequis
 
@@ -60,6 +61,7 @@ Proof of Concept du projet DATAImmo pour Laplace Immo : analyser les transaction
 | `make db-schema` | Créer les schémas, tables, contraintes et index |
 | `make db-load` | Charger les CSV locaux dans les tables de staging, avec contrôles |
 | `make db-transform` | Alimenter les tables métiers à partir du staging |
+| `make db-queries` | Exécuter les requêtes d'analyse et écrire leurs résultats dans `results/` |
 | `docker compose up -d` | Démarrer PostgreSQL |
 | `docker compose ps` | Vérifier l'état de santé du service |
 | `docker compose stop` | Arrêter le service |
@@ -73,3 +75,4 @@ Le rendu du schéma se fait avec `npm ci` puis `npm run schema:render`.
 - [Schéma relationnel](docs/schema/README.md)
 - [Correspondance entre sources et modèle](docs/schema/source_mapping.md)
 - [Base de données PostgreSQL](docs/database.md)
+- [Résultats des requêtes d'analyse](docs/queries.md)
