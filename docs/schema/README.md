@@ -36,6 +36,8 @@ Référentiel des départements. `region_id` rattache chaque département à sa 
 
 Référentiel des communes. `department_id` rattache chaque commune à son département. Le couple `department_id` + `municipality_code` constitue la clé candidate géographique. Les arrondissements municipaux présents dans la source, notamment ceux de Paris, restent traités comme des communes du référentiel ; aucune table supplémentaire `arrondissement` n'est créée.
 
+Le référentiel est alimenté par `data_ref_geo.csv` : toutes ses communes sont chargées, y compris celles qui n'ont pas de population recensée dans `data_cities.csv`.
+
 Les coordonnées sont séparées en `latitude` et `longitude`, car la source les fournit dans une valeur textuelle composée. Elles restent facultatives et ne sont pas imputées.
 
 ### `municipality_population`
@@ -143,9 +145,9 @@ Les dépendances transitives sont donc supprimées des tables métiers.
 | 11. Valeurs foncières moyennes des communes ciblées | `transaction.property_value`, `municipality`, `department.department_code` |
 | 12. Transactions pour 1 000 habitants | `transaction.id`, `municipality`, `municipality_population.total_population`, `reference_year` |
 
-Les transactions dont la valeur foncière est absente, ou dont la surface est absente ou nulle, sont rejetées au chargement et journalisées : ces valeurs ne peuvent pas être imputées.
+Les transactions dont la valeur foncière est absente, ou dont la surface est absente ou nulle, sont rejetées au chargement et comptées en fin de script : ces valeurs ne peuvent pas être imputées.
 
-Pour le besoin 12, la population retenue est `total_population`, pour l'année de référence `reference_year`. Cette année est renseignée au chargement, car le fichier source ne la porte pas.
+Pour le besoin 12, la population retenue est `total_population`, pour l'année de référence `reference_year` (`2020`). Cette année est renseignée au chargement, car le fichier source ne la porte pas.
 
 ## Comparaison avec le schéma pédagogique
 
