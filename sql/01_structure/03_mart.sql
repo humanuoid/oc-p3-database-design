@@ -72,5 +72,19 @@ CREATE TABLE IF NOT EXISTS mart.transaction (
     property_value   numeric(12,2) NOT NULL,
     CONSTRAINT pk_transaction PRIMARY KEY (id),
     CONSTRAINT uq_transaction_business UNIQUE (property_id, transaction_date),  -- clé métier : date + bien
+    CONSTRAINT ck_transaction_value_positive CHECK (property_value > 0),  -- valeur foncière strictement positive
     CONSTRAINT fk_transaction_property FOREIGN KEY (property_id) REFERENCES mart.property (id)
 );
+
+-- Bases créées avant PH2.3-01 : la contrainte est ajoutée à la table existante.
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_constraint
+        WHERE conname = 'ck_transaction_value_positive'
+          AND conrelid = 'mart.transaction'::regclass
+    ) THEN
+        ALTER TABLE mart.transaction
+            ADD CONSTRAINT ck_transaction_value_positive CHECK (property_value > 0);
+    END IF;
+END $$;
